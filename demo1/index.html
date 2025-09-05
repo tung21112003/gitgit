@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopOnline - Website Bán Hàng Trực Tuyến</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .bounce-in { animation: bounceIn 0.6s ease-out; }
+        @keyframes bounceIn { 
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold text-blue-600 cursor-pointer" onclick="showPage('home')">
+                        <i class="fas fa-shopping-bag mr-2"></i>ShopOnline
+                    </h1>
+                </div>
+                
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#" onclick="showPage('home')" class="text-gray-700 hover:text-blue-600 transition-colors">Trang chủ</a>
+                    <a href="#" onclick="showPage('products')" class="text-gray-700 hover:text-blue-600 transition-colors">Sản phẩm</a>
+                    <a href="#" onclick="showPage('categories')" class="text-gray-700 hover:text-blue-600 transition-colors">Danh mục</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." 
+                               class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               onkeyup="searchProducts(event)">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    
+                    <button onclick="showPage('cart')" class="relative p-2 text-gray-700 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+                    
+                    <div class="flex space-x-2">
+                        <button onclick="showLoginModal()" id="loginBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Đăng nhập
+                        </button>
+                        <button onclick="showRegisterModal()" id="registerBtn" class="border border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors">
+                            Đăng ký
+                        </button>
+                        <button onclick="logout()" id="logoutBtn" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors hidden">
+                            Đăng xuất
+                        </button>
+                        <button onclick="showPage('admin')" id="adminBtn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors hidden">
+                            Quản trị
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Home Page -->
+        <div id="homePage" class="page">
+            <!-- Banner -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl p-8 mb-8 fade-in">
+                <div class="max-w-2xl">
+                    <h2 class="text-4xl font-bold mb-4">Chào mừng đến với ShopOnline!</h2>
+                    <p class="text-xl mb-6">Khám phá hàng ngàn sản phẩm chất lượng với giá tốt nhất</p>
+                    <button onclick="showPage('products')" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                        Mua sắm ngay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold mb-6 text-gray-800">Sản phẩm nổi bật</h3>
+                <div id="featuredProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Featured products will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold mb-6 text-gray-800">Danh mục sản phẩm</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div onclick="filterByCategory('Quần áo')" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow cursor-pointer text-center">
+                        <i class="fas fa-tshirt text-3xl text-blue-600 mb-3"></i>
+                        <h4 class="font-semibold">Quần áo</h4>
+                    </div>
+                    <div onclick="filterByCategory('Giày dép')" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow cursor-pointer text-center">
+                        <i class="fas fa-shoe-prints text-3xl text-green-600 mb-3"></i>
+                        <h4 class="font-semibold">Giày dép</h4>
+                    </div>
+                    <div onclick="filterByCategory('Điện thoại')" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow cursor-pointer text-center">
+                        <i class="fas fa-mobile-alt text-3xl text-purple-600 mb-3"></i>
+                        <h4 class="font-semibold">Điện thoại</h4>
+                    </div>
+                    <div onclick="filterByCategory('Phụ kiện')" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow cursor-pointer text-center">
+                        <i class="fas fa-headphones text-3xl text-orange-600 mb-3"></i>
+                        <h4 class="font-semibold">Phụ kiện</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Page -->
+        <div id="productsPage" class="page hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Sản phẩm</h2>
+                <div class="flex space-x-4">
+                    <select id="categoryFilter" onchange="filterProducts()" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <option value="">Tất cả danh mục</option>
+                        <option value="Quần áo">Quần áo</option>
+                        <option value="Giày dép">Giày dép</option>
+                        <option value="Điện thoại">Điện thoại</option>
+                        <option value="Phụ kiện">Phụ kiện</option>
+                    </select>
+                    <select id="priceFilter" onchange="filterProducts()" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <option value="">Tất cả giá</option>
+                        <option value="0-500000">Dưới 500.000đ</option>
+                        <option value="500000-1000000">500.000đ - 1.000.000đ</option>
+                        <option value="1000000-5000000">1.000.000đ - 5.000.000đ</option>
+                        <option value="5000000-999999999">Trên 5.000.000đ</option>
+                    </select>
+                </div>
+            </div>
+            <div id="productsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cartPage" class="page hidden">
+            <h2 class="text-3xl font-bold mb-6 text-gray-800">Giỏ hàng</h2>
+            <div id="cartItems" class="bg-white rounded-xl shadow-md p-6">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div id="cartSummary" class="mt-6 bg-white rounded-xl shadow-md p-6">
+                <!-- Cart summary will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="adminPage" class="page hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Bảng điều khiển quản trị</h2>
+                
+                <!-- Admin Navigation -->
+                <div class="flex space-x-4 mb-6">
+                    <button onclick="showAdminSection('dashboard')" class="admin-nav-btn bg-blue-600 text-white px-4 py-2 rounded-lg">Dashboard</button>
+                    <button onclick="showAdminSection('products')" class="admin-nav-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg">Sản phẩm</button>
+                    <button onclick="showAdminSection('orders')" class="admin-nav-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg">Đơn hàng</button>
+                    <button onclick="showAdminSection('users')" class="admin-nav-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg">Khách hàng</button>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div id="adminDashboard" class="admin-section">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-blue-100 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-blue-800">Tổng sản phẩm</h3>
+                            <p class="text-3xl font-bold text-blue-600" id="totalProducts">0</p>
+                        </div>
+                        <div class="bg-green-100 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-green-800">Đơn hàng hôm nay</h3>
+                            <p class="text-3xl font-bold text-green-600" id="todayOrders">0</p>
+                        </div>
+                        <div class="bg-purple-100 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-purple-800">Khách hàng</h3>
+                            <p class="text-3xl font-bold text-purple-600" id="totalUsers">0</p>
+                        </div>
+                        <div class="bg-orange-100 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-orange-800">Doanh thu</h3>
+                            <p class="text-3xl font-bold text-orange-600" id="totalRevenue">0đ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Management Section -->
+                <div id="adminProducts" class="admin-section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Quản lý sản phẩm</h3>
+                        <button onclick="showAddProductModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                            <i class="fas fa-plus mr-2"></i>Thêm sản phẩm
+                        </button>
+                    </div>
+                    <div id="adminProductsList" class="overflow-x-auto">
+                        <!-- Admin products table will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Orders Management Section -->
+                <div id="adminOrders" class="admin-section hidden">
+                    <h3 class="text-xl font-bold mb-6">Quản lý đơn hàng</h3>
+                    <div id="adminOrdersList" class="overflow-x-auto">
+                        <!-- Admin orders table will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Users Management Section -->
+                <div id="adminUsers" class="admin-section hidden">
+                    <h3 class="text-xl font-bold mb-6">Quản lý khách hàng</h3>
+                    <div id="adminUsersList" class="overflow-x-auto">
+                        <!-- Admin users table will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 bounce-in">
+            <h3 class="text-2xl font-bold mb-6 text-center">Đăng nhập</h3>
+            <form onsubmit="login(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="loginEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Mật khẩu</label>
+                    <input type="password" id="loginPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Đăng nhập
+                    </button>
+                    <button type="button" onclick="closeModal('loginModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 bounce-in">
+            <h3 class="text-2xl font-bold mb-6 text-center">Đăng ký</h3>
+            <form onsubmit="register(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Tên đăng nhập</label>
+                    <input type="text" id="registerUsername" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="registerEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Mật khẩu</label>
+                    <input type="password" id="registerPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        Đăng ký
+                    </button>
+                    <button type="button" onclick="closeModal('registerModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 max-h-screen overflow-y-auto slide-in">
+            <div id="productModalContent">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 bounce-in">
+            <h3 class="text-2xl font-bold mb-6 text-center">Thêm sản phẩm mới</h3>
+            <form onsubmit="addProduct(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Tên sản phẩm</label>
+                    <input type="text" id="productName" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Giá</label>
+                    <input type="number" id="productPrice" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Số lượng</label>
+                    <input type="number" id="productQuantity" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Danh mục</label>
+                    <select id="productCategory" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Chọn danh mục</option>
+                        <option value="Quần áo">Quần áo</option>
+                        <option value="Giày dép">Giày dép</option>
+                        <option value="Điện thoại">Điện thoại</option>
+                        <option value="Phụ kiện">Phụ kiện</option>
+                    </select>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Mô tả</label>
+                    <textarea id="productDescription" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        Thêm sản phẩm
+                    </button>
+                    <button type="button" onclick="closeModal('addProductModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let products = [
+            {id: 1, name: 'Áo thun nam', price: 299000, quantity: 50, category: 'Quần áo', description: 'Áo thun cotton cao cấp, thoáng mát', image: '👕'},
+            {id: 2, name: 'Giày sneaker', price: 899000, quantity: 30, category: 'Giày dép', description: 'Giày thể thao thời trang, êm chân', image: '👟'},
+            {id: 3, name: 'iPhone 15', price: 25000000, quantity: 20, category: 'Điện thoại', description: 'Điện thoại thông minh cao cấp', image: '📱'},
+            {id: 4, name: 'Tai nghe Bluetooth', price: 599000, quantity: 40, category: 'Phụ kiện', description: 'Tai nghe không dây chất lượng cao', image: '🎧'},
+            {id: 5, name: 'Quần jeans', price: 599000, quantity: 35, category: 'Quần áo', description: 'Quần jeans thời trang, bền đẹp', image: '👖'},
+            {id: 6, name: 'Giày cao gót', price: 799000, quantity: 25, category: 'Giày dép', description: 'Giày cao gót thanh lịch', image: '👠'},
+            {id: 7, name: 'Samsung Galaxy S24', price: 22000000, quantity: 15, category: 'Điện thoại', description: 'Smartphone Android flagship', image: '📱'},
+            {id: 8, name: 'Ví da nam', price: 399000, quantity: 60, category: 'Phụ kiện', description: 'Ví da thật cao cấp', image: '👛'}
+        ];
+
+        let users = [
+            {id: 1, username: 'admin', email: 'admin@shop.com', password: 'admin123', role: 'admin'},
+            {id: 2, username: 'user1', email: 'user1@email.com', password: 'user123', role: 'user'}
+        ];
+
+        let orders = [
+            {id: 1, userId: 2, date: new Date().toISOString().split('T')[0], totalAmount: 898000, status: 'Đang xử lý', items: [{productId: 1, quantity: 2, price: 299000}, {productId: 4, quantity: 1, price: 599000}]}
+        ];
+
+        let cart = [];
+        let currentUser = null;
+        let filteredProducts = [...products];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedProducts();
+            loadProducts();
+            updateCartCount();
+            checkLoginStatus();
+        });
+
+        // Page Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageName + 'Page').classList.remove('hidden');
+            
+            if (pageName === 'products') {
+                loadProducts();
+            } else if (pageName === 'cart') {
+                loadCart();
+            } else if (pageName === 'admin') {
+                if (currentUser && currentUser.role === 'admin') {
+                    loadAdminDashboard();
+                } else {
+                    alert('Bạn cần đăng nhập với quyền quản trị!');
+                    showPage('home');
+                }
+            }
+        }
+
+        // Authentication
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginModal').classList.add('flex');
+        }
+
+        function showRegisterModal() {
+            document.getElementById('registerModal').classList.remove('hidden');
+            document.getElementById('registerModal').classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.getElementById(modalId).classList.remove('flex');
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                updateAuthButtons();
+                closeModal('loginModal');
+                alert('Đăng nhập thành công!');
+            } else {
+                alert('Email hoặc mật khẩu không đúng!');
+            }
+        }
+
+        function register(event) {
+            event.preventDefault();
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (users.find(u => u.email === email)) {
+                alert('Email đã tồn tại!');
+                return;
+            }
+            
+            const newUser = {
+                id: users.length + 1,
+                username,
+                email,
+                password,
+                role: 'user'
+            };
+            
+            users.push(newUser);
+            closeModal('registerModal');
+            alert('Đăng ký thành công! Vui lòng đăng nhập.');
+        }
+
+        function logout() {
+            currentUser = null;
+            updateAuthButtons();
+            showPage('home');
+            alert('Đã đăng xuất!');
+        }
+
+        function updateAuthButtons() {
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const adminBtn = document.getElementById('adminBtn');
+            
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                registerBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                
+                if (currentUser.role === 'admin') {
+                    adminBtn.classList.remove('hidden');
+                }
+            } else {
+                loginBtn.classList.remove('hidden');
+                registerBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                adminBtn.classList.add('hidden');
+            }
+        }
+
+        function checkLoginStatus() {
+            updateAuthButtons();
+        }
+
+        // Products
+        function loadFeaturedProducts() {
+            const featuredProducts = products.slice(0, 4);
+            const container = document.getElementById('featuredProducts');
+            container.innerHTML = featuredProducts.map(product => createProductCard(product)).join('');
+        }
+
+        function loadProducts() {
+            const container = document.getElementById('productsList');
+            container.innerHTML = filteredProducts.map(product => createProductCard(product)).join('');
+        }
+
+        function createProductCard(product) {
+            return `
+                <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow p-6 fade-in">
+                    <div class="text-6xl mb-4 text-center">${product.image}</div>
+                    <h3 class="text-lg font-semibold mb-2">${product.name}</h3>
+                    <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xl font-bold text-blue-600">${formatPrice(product.price)}</span>
+                        <span class="text-sm text-gray-500">Còn ${product.quantity}</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="showProductDetail(${product.id})" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Xem chi tiết
+                        </button>
+                        <button onclick="addToCart(${product.id})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-cart-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const modal = document.getElementById('productModal');
+            const content = document.getElementById('productModalContent');
+            
+            content.innerHTML = `
+                <div class="flex justify-between items-start mb-6">
+                    <h3 class="text-2xl font-bold">${product.name}</h3>
+                    <button onclick="closeModal('productModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="text-center">
+                        <div class="text-8xl mb-4">${product.image}</div>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 mb-4">${product.description}</p>
+                        <div class="mb-4">
+                            <span class="text-3xl font-bold text-blue-600">${formatPrice(product.price)}</span>
+                        </div>
+                        <div class="mb-4">
+                            <span class="text-sm text-gray-500">Danh mục: ${product.category}</span>
+                        </div>
+                        <div class="mb-6">
+                            <span class="text-sm text-gray-500">Còn lại: ${product.quantity} sản phẩm</span>
+                        </div>
+                        <div class="flex items-center space-x-4 mb-6">
+                            <label class="text-sm font-semibold">Số lượng:</label>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="changeQuantity(-1)" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300">-</button>
+                                <input type="number" id="productQuantityInput" value="1" min="1" max="${product.quantity}" class="w-16 text-center border border-gray-300 rounded">
+                                <button onclick="changeQuantity(1)" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <button onclick="addToCartWithQuantity(${product.id})" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-cart-plus mr-2"></i>Thêm vào giỏ hàng
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function changeQuantity(delta) {
+            const input = document.getElementById('productQuantityInput');
+            const newValue = parseInt(input.value) + delta;
+            const max = parseInt(input.max);
+            
+            if (newValue >= 1 && newValue <= max) {
+                input.value = newValue;
+            }
+        }
+
+        function addToCartWithQuantity(productId) {
+            const quantity = parseInt(document.getElementById('productQuantityInput').value);
+            addToCart(productId, quantity);
+            closeModal('productModal');
+        }
+
+        // Cart
+        function addToCart(productId, quantity = 1) {
+            if (!currentUser) {
+                alert('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const existingItem = cart.find(item => item.productId === productId);
+            
+            if (existingItem) {
+                if (existingItem.quantity + quantity <= product.quantity) {
+                    existingItem.quantity += quantity;
+                } else {
+                    alert('Không đủ hàng trong kho!');
+                    return;
+                }
+            } else {
+                if (quantity <= product.quantity) {
+                    cart.push({productId, quantity, price: product.price});
+                } else {
+                    alert('Không đủ hàng trong kho!');
+                    return;
+                }
+            }
+            
+            updateCartCount();
+            alert('Đã thêm vào giỏ hàng!');
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function loadCart() {
+            const container = document.getElementById('cartItems');
+            const summary = document.getElementById('cartSummary');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-8">Giỏ hàng trống</p>';
+                summary.innerHTML = '';
+                return;
+            }
+            
+            let total = 0;
+            const cartHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.productId);
+                const itemTotal = item.quantity * item.price;
+                total += itemTotal;
+                
+                return `
+                    <div class="flex items-center justify-between border-b border-gray-200 py-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="text-3xl">${product.image}</div>
+                            <div>
+                                <h4 class="font-semibold">${product.name}</h4>
+                                <p class="text-gray-600">${formatPrice(item.price)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateCartQuantity(${item.productId}, -1)" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center">${item.quantity}</span>
+                                <button onclick="updateCartQuantity(${item.productId}, 1)" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300">+</button>
+                            </div>
+                            <span class="font-semibold w-24 text-right">${formatPrice(itemTotal)}</span>
+                            <button onclick="removeFromCart(${item.productId})" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = cartHTML;
+            
+            summary.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xl font-semibold">Tổng cộng:</span>
+                    <span class="text-2xl font-bold text-blue-600">${formatPrice(total)}</span>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="clearCart()" class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors">
+                        Xóa giỏ hàng
+                    </button>
+                    <button onclick="checkout()" class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        Thanh toán
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateCartQuantity(productId, delta) {
+            const item = cart.find(item => item.productId === productId);
+            const product = products.find(p => p.id === productId);
+            
+            if (item) {
+                const newQuantity = item.quantity + delta;
+                if (newQuantity <= 0) {
+                    removeFromCart(productId);
+                } else if (newQuantity <= product.quantity) {
+                    item.quantity = newQuantity;
+                    updateCartCount();
+                    loadCart();
+                } else {
+                    alert('Không đủ hàng trong kho!');
+                }
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.productId !== productId);
+            updateCartCount();
+            loadCart();
+        }
+
+        function clearCart() {
+            if (confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')) {
+                cart = [];
+                updateCartCount();
+                loadCart();
+            }
+        }
+
+        function checkout() {
+            if (!currentUser) {
+                alert('Vui lòng đăng nhập để thanh toán!');
+                return;
+            }
+            
+            if (cart.length === 0) {
+                alert('Giỏ hàng trống!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+            
+            const order = {
+                id: orders.length + 1,
+                userId: currentUser.id,
+                date: new Date().toISOString().split('T')[0],
+                totalAmount: total,
+                status: 'Đang xử lý',
+                items: [...cart]
+            };
+            
+            orders.push(order);
+            
+            // Update product quantities
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (product) {
+                    product.quantity -= item.quantity;
+                }
+            });
+            
+            cart = [];
+            updateCartCount();
+            loadCart();
+            
+            alert(`Đặt hàng thành công! Mã đơn hàng: ${order.id}\nTổng tiền: ${formatPrice(total)}`);
+        }
+
+        // Search and Filter
+        function searchProducts(event) {
+            if (event.key === 'Enter' || event.type === 'input') {
+                const query = document.getElementById('searchInput').value.toLowerCase();
+                filteredProducts = products.filter(product => 
+                    product.name.toLowerCase().includes(query) ||
+                    product.description.toLowerCase().includes(query) ||
+                    product.category.toLowerCase().includes(query)
+                );
+                loadProducts();
+                showPage('products');
+            }
+        }
+
+        function filterProducts() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const priceFilter = document.getElementById('priceFilter').value;
+            
+            filteredProducts = products.filter(product => {
+                let matchCategory = !categoryFilter || product.category === categoryFilter;
+                let matchPrice = true;
+                
+                if (priceFilter) {
+                    const [min, max] = priceFilter.split('-').map(Number);
+                    matchPrice = product.price >= min && product.price <= max;
+                }
+                
+                return matchCategory && matchPrice;
+            });
+            
+            loadProducts();
+        }
+
+        function filterByCategory(category) {
+            document.getElementById('categoryFilter').value = category;
+            filterProducts();
+            showPage('products');
+        }
+
+        // Admin Functions
+        function showAdminSection(section) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).classList.remove('hidden');
+            
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-blue-600', 'text-white');
+            
+            if (section === 'products') {
+                loadAdminProducts();
+            } else if (section === 'orders') {
+                loadAdminOrders();
+            } else if (section === 'users') {
+                loadAdminUsers();
+            }
+        }
+
+        function loadAdminDashboard() {
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('todayOrders').textContent = orders.filter(o => o.date === new Date().toISOString().split('T')[0]).length;
+            document.getElementById('totalUsers').textContent = users.filter(u => u.role === 'user').length;
+            document.getElementById('totalRevenue').textContent = formatPrice(orders.reduce((sum, o) => sum + o.totalAmount, 0));
+        }
+
+        function loadAdminProducts() {
+            const container = document.getElementById('adminProductsList');
+            const tableHTML = `
+                <table class="w-full bg-white rounded-lg overflow-hidden shadow-md">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tên sản phẩm</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Giá</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Số lượng</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Danh mục</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        ${products.map(product => `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.id}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <span class="text-2xl mr-3">${product.image}</span>
+                                        <span class="text-sm font-medium text-gray-900">${product.name}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatPrice(product.price)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.quantity}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.category}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button onclick="editProduct(${product.id})" class="text-blue-600 hover:text-blue-900 mr-3">Sửa</button>
+                                    <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-900">Xóa</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = tableHTML;
+        }
+
+        function loadAdminOrders() {
+            const container = document.getElementById('adminOrdersList');
+            const tableHTML = `
+                <table class="w-full bg-white rounded-lg overflow-hidden shadow-md">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Khách hàng</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ngày</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tổng tiền</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Trạng thái</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        ${orders.map(order => {
+                            const user = users.find(u => u.id === order.userId);
+                            return `
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${order.id}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user ? user.username : 'N/A'}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${order.date}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatPrice(order.totalAmount)}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'Đang xử lý' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">${order.status}</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button onclick="updateOrderStatus(${order.id})" class="text-blue-600 hover:text-blue-900">Cập nhật</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = tableHTML;
+        }
+
+        function loadAdminUsers() {
+            const container = document.getElementById('adminUsersList');
+            const tableHTML = `
+                <table class="w-full bg-white rounded-lg overflow-hidden shadow-md">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tên đăng nhập</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Vai trò</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        ${users.filter(u => u.role === 'user').map(user => `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.id}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.username}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.email}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.role}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button onclick="toggleUserStatus(${user.id})" class="text-red-600 hover:text-red-900">Khóa</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = tableHTML;
+        }
+
+        function showAddProductModal() {
+            document.getElementById('addProductModal').classList.remove('hidden');
+            document.getElementById('addProductModal').classList.add('flex');
+        }
+
+        function addProduct(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const quantity = parseInt(document.getElementById('productQuantity').value);
+            const category = document.getElementById('productCategory').value;
+            const description = document.getElementById('productDescription').value;
+            
+            const categoryIcons = {
+                'Quần áo': '👕',
+                'Giày dép': '👟',
+                'Điện thoại': '📱',
+                'Phụ kiện': '🎧'
+            };
+            
+            const newProduct = {
+                id: products.length + 1,
+                name,
+                price,
+                quantity,
+                category,
+                description,
+                image: categoryIcons[category] || '📦'
+            };
+            
+            products.push(newProduct);
+            filteredProducts = [...products];
+            
+            closeModal('addProductModal');
+            loadAdminProducts();
+            loadProducts();
+            loadFeaturedProducts();
+            
+            // Reset form
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productQuantity').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productDescription').value = '';
+            
+            alert('Thêm sản phẩm thành công!');
+        }
+
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const newName = prompt('Tên sản phẩm:', product.name);
+            if (newName === null) return;
+            
+            const newPrice = prompt('Giá:', product.price);
+            if (newPrice === null) return;
+            
+            const newQuantity = prompt('Số lượng:', product.quantity);
+            if (newQuantity === null) return;
+            
+            product.name = newName;
+            product.price = parseInt(newPrice);
+            product.quantity = parseInt(newQuantity);
+            
+            loadAdminProducts();
+            loadProducts();
+            loadFeaturedProducts();
+            alert('Cập nhật sản phẩm thành công!');
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+                products = products.filter(p => p.id !== productId);
+                filteredProducts = [...products];
+                loadAdminProducts();
+                loadProducts();
+                loadFeaturedProducts();
+                alert('Xóa sản phẩm thành công!');
+            }
+        }
+
+        function updateOrderStatus(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            const newStatus = order.status === 'Đang xử lý' ? 'Đã giao' : 'Đang xử lý';
+            order.status = newStatus;
+            
+            loadAdminOrders();
+            alert('Cập nhật trạng thái đơn hàng thành công!');
+        }
+
+        function toggleUserStatus(userId) {
+            if (confirm('Bạn có chắc muốn khóa tài khoản này?')) {
+                alert('Tính năng khóa tài khoản đã được thực hiện (Demo)');
+            }
+        }
+
+        // Utility Functions
+        function formatPrice(price) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(price);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9795dac176045dd8',t:'MTc1NjkwODg3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
